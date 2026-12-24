@@ -9,7 +9,7 @@ pygame.init()
 
 screen = pygame.display.set_mode((500,500))
 
-res = [[0 for _ in range(16)] + [1,0] for _ in range(16)]
+res = [[0 for _ in range(16)] for _ in range(16)]
 
 # def copy_res():
 #     res_text="/rom 16 18 "
