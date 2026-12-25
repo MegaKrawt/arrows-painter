@@ -2,14 +2,16 @@ import pygame
 import time
 import pygame_widgets
 from pygame_widgets.button import Button
+from pygame_widgets.toggle import Toggle
 import pyperclip
 import arrows
 
 pygame.init()
 
-screen = pygame.display.set_mode((500,500))
+screen = pygame.display.set_mode((550,500))
 
 res = [[0 for _ in range(16)] for _ in range(16)]
+res_cl = [[1 for _ in range(16)] for _ in range(16)]
 
 # def copy_res():
 #     res_text="/rom 16 18 "
@@ -18,15 +20,15 @@ res = [[0 for _ in range(16)] for _ in range(16)]
 #     print(res_text)
 #     pyperclip.copy(res_text)
 
-def rom(data):
+def rom(data, data_clear):
     m = arrows.Map()
 
-    y = 0
+    y = len(data) * 2 - 1
     for num in data:
-        x = 0
+        x = len(num) // 2 - 1
         for id in range(0, len(num), 2):
             bit1 = num[id]
-            bit2 = num[id+1]
+            bit2 = num[id + 1]
             if bit1 == 0 and bit2 == 0:
                 m.get(x, y).type = arrows.ArrowType.Arrow
             elif bit1 == 1 and bit2 == 1:
@@ -36,23 +38,51 @@ def rom(data):
             elif bit1 == 0 and bit2 == 1:
                 m.get(x, y).type = arrows.ArrowType.SplitterUpRight
                 m.get(x, y).flipped = True
-            m.get(x, y).direction = arrows.Direction.East
-            m.get(x, y + 1).type = arrows.ArrowType.BlueArrow
-            m.get(x, y + 1).direction = arrows.Direction.South
-            x += 1
-        m.get(-1, y).direction = arrows.Direction.East
-        y += 2
+            m.get(x, y).direction = arrows.Direction.West
+            m.get(x, y - 1).type = arrows.ArrowType.BlueArrow
+            m.get(x, y - 1).direction = arrows.Direction.North
+            x -= 1
+        m.get(len(num) // 2, y).direction = arrows.Direction.West
+        y -= 2
+
+        y = len(data_clear) * 2 - 1
+        for num in data_clear:
+            x = -len(num) // 2 - 2
+            for id in range(0, len(num), 2):
+                bit1 = num[id]
+                bit2 = num[id + 1]
+                if bit1 == 0 and bit2 == 0:
+                    m.get(x, y).type = arrows.ArrowType.Arrow
+                elif bit1 == 1 and bit2 == 1:
+                    m.get(x, y).type = arrows.ArrowType.SplitterUpRightLeft
+                elif bit1 == 0 and bit2 == 1:
+                    m.get(x, y).type = arrows.ArrowType.SplitterUpRight
+                elif bit1 == 1 and bit2 == 0:
+                    m.get(x, y).type = arrows.ArrowType.SplitterUpRight
+                    m.get(x, y).flipped = True
+                m.get(x, y).direction = arrows.Direction.East
+                m.get(x, y - 1).type = arrows.ArrowType.BlueArrow
+                m.get(x, y - 1).direction = arrows.Direction.North
+                x += 1
+            m.get(-2, y).direction = arrows.Direction.East
+            y -= 2
+
 
     return m.export()
 
 def copy_res():
-    pyperclip.copy(rom([[x for sublist in res[::-1] for x in sublist]]))
+    pyperclip.copy(rom([[x for sublist in res[::-1] for x in sublist]],
+                       [[x for sublist in res_cl[::-1] for x in sublist]]))
 
+font30 = pygame.font.Font(None, 27)
 
 copyBtn = Button(screen, 330, 10, 100, 50, text="copy", onClick=copy_res, pressedColour=(0,200,0))
+cl_mod_toggle = Toggle(screen, 335, 70, 30, 20)
+
 
 drowing = False
 ersing = False
+cl_mod_toggle.getValue()
 
 run = True
 while run:
@@ -70,12 +100,21 @@ while run:
             ersing = False
     mx, my = pygame.mouse.get_pos()
 
-    try:
-        if drowing: res[my//20][mx//20] = 1
-        if ersing: res[my//20][mx//20] = 0
-    except: pass
+    if mx < 20*16 and my < 20*16:
+        if cl_mod_toggle.getValue():
+            if drowing: res_cl[my//20][mx//20] = 0
+            if ersing: res_cl[my//20][mx//20] = 1
+        else:
+            if drowing: res[my//20][mx//20] = 1
+            if ersing: res[my//20][mx//20] = 0
+
 
     screen.fill((250,250,250))
+
+    for y in range(16):
+        for x in range(16):
+            if res_cl[y][x] == 0:
+                pygame.draw.rect(screen, (0, 200, 200), (x * 20, y * 20, 20, 20))
 
     for y in range(16):
         for x in range(16):
@@ -86,7 +125,7 @@ while run:
     pygame.draw.line(screen, (0,0,0), (0, 160), (320, 160), 2)
 
     pygame_widgets.update(events)
-
+    screen.blit(font30.render("прозрачная кисть", 1, (0,0,0)), (380, 70))
 
     pygame.display.flip()
     time.sleep(0.01)
