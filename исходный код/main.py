@@ -74,10 +74,34 @@ def copy_res():
     pyperclip.copy(rom([[x for sublist in res[::-1] for x in sublist]],
                        [[x for sublist in res_cl[::-1] for x in sublist]]))
 
+def rotate_90_cw():
+    global res, res_cl
+    matrix = res
+    res = [list(row) for row in zip(*reversed(matrix))]
+    matrix = res_cl
+    res_cl = [list(row) for row in zip(*reversed(matrix))]
+
+def flip_horizontal():
+    global res, res_cl
+    matrix = res
+    res = [row[::-1] for row in matrix]
+    matrix = res_cl
+    res_cl = [row[::-1] for row in matrix]
+
+def flip_vertical():
+    global res, res_cl
+    res = res[::-1]
+    res_cl = res_cl[::-1]
+
+
+
 font30 = pygame.font.Font(None, 27)
 
 copyBtn = Button(screen, 330, 10, 100, 50, text="copy", onClick=copy_res, pressedColour=(0,200,0))
 cl_mod_toggle = Toggle(screen, 335, 70, 30, 20)
+rotateBtn = Button(screen, 330, 100, 100, 50, text="rotate", onClick=rotate_90_cw, pressedColour=(0,200,0))
+flip_horizontalBtn = Button(screen, 330, 160, 120, 50, text="flip_horizontal", onClick=flip_horizontal, pressedColour=(0,200,0))
+flip_verticalBtn = Button(screen, 330, 220, 120, 50, text="flip_vertical", onClick=flip_vertical, pressedColour=(0,200,0))
 
 
 drowing = False
